@@ -1,8 +1,8 @@
 # Upstream audit: aaddrick/claude-desktop-debian
 
-- **Reviewed tag:** `v3.3.18+claude6.28899.2`
-- **Reviewed SHA:** `f7dd9c8441f0da7b50e5ba4c713134eef1bdbb0b` (the tag resolves to this commit; it was also upstream `main` at review time)
-- **Date:** 2026-11-21
+- **Reviewed tag:** `v3.3.21+claude6.28899.6`
+- **Reviewed SHA:** `f043c9bf406bfcb0133367eaa555a0ec6c54ad14` (the tag resolves to this commit; upstream `main` is one `flake.lock`-only commit ahead)
+- **Date:** 2026-12-02 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
 - **Scope:** `build.sh` and the `scripts/` files used by `--build rpm` (setup, patches, `packaging/rpm.sh`, launcher, doctor, Cowork fallback daemon). About 16.6k lines. The review searched for network access, privileged writes, and runtime behaviour. It did not trace every line. The patch scripts change minified JavaScript, which can only be fully judged by reading each patch's diff against the bundle.
 
 ## Build time (CI only, build job with no secrets)
@@ -47,6 +47,18 @@ Found: the launcher's config-backup, desktop-entry repair, and process-cleanup b
 
 Acceptable to pin. Bump the pin only after reviewing `git diff <old>..<new> -- build.sh scripts/` (see `docs/pin-bump.md`).
 
+## Bump notes
+
+### `v3.3.18` → `v3.3.21` (2026-12-02)
+
+Reviewed `git diff f7dd9c8..f043c9b -- build.sh scripts/`. No new network access, downloads, root scriptlets or launcher changes; `active_patches` is unchanged.
+
+- `tray-icon-selection.sh`: the anchor now matches 6.28899's helper (`theme.shouldUseDarkColors` instead of `<electron>.nativeTheme...`), so `patch_tray_icon_env_override` builds again and leaves the skip list.
+- `cowork-firmware-probe.sh`: also probes openSUSE's `/usr/share/qemu/ovmf-x86_64-4m-code.bin` and adds a `-code.bin`→`-vars.bin` VARS derivation. Fedora resolves through the existing paths, so no change here.
+- `doctor.sh`: new desktop-entry check for Homebrew installs (reads files only) and the openSUSE firmware path.
+- `official-deb.sh`: upstream's own `.deb` pin moved to 6.28899.6 (unused here; we pass `--deb`).
+- Not in our build: metainfo wording, `scripts/repo/` (upstream's apt repo tooling), a Cowork test.
+
 ## Skipped patches at this pin
 
-- `patch_tray_icon_env_override`: its anchor (the `TrayIconLinux` ternary) is missing in `.deb` 6.28899.2, so the build fails. Upstream CI fails on the same commit. Skipping it only disables the `CLAUDE_TRAY_USE_DARK_ICON` override, which the launcher sets automatically only on Cinnamon. On KDE you get Anthropic's default tray-icon selection. Clear the skip when a pin bump brings a working patch. See design D13.
+None.

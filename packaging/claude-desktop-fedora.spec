@@ -1,6 +1,6 @@
 # Runtime dependencies that upstream's claude-desktop-unofficial RPM leaves out
 # (it sets AutoReqProv: no and has no Requires). Mirrors the official .deb's
-# Depends/Recommends recorded in deb-deps.txt; bump Version when the list changes.
+# Depends/Recommends recorded in deb-deps.txt; bump Version when the package contents change.
 Name:           claude-desktop-fedora
 Version:        1.1
 Release:        1
@@ -50,8 +50,9 @@ Also keeps Chromium's sandbox on under Wayland: upstream's launcher passes
 Unofficial; not affiliated with or endorsed by Anthropic.
 
 %install
-# Read by the systemd user session at login; a user's own environment.d entry
-# or an explicit CLAUDE_FORCE_SANDBOX= still overrides it.
+# Read by the systemd user session at login. environment.d files apply in
+# filename order, later wins, so a user's file that sorts after this one
+# (e.g. 90-*.conf) or an explicit CLAUDE_FORCE_SANDBOX= still overrides it.
 install -d %{buildroot}%{_prefix}/lib/environment.d
 echo 'CLAUDE_FORCE_SANDBOX=1' > %{buildroot}%{_prefix}/lib/environment.d/60-claude-desktop-fedora.conf
 

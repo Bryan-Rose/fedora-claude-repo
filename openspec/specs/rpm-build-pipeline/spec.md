@@ -7,18 +7,18 @@ Turns Anthropic's official Claude Desktop `.deb` into a verified, install-tested
 ## Requirements
 
 ### Requirement: Verified release discovery
-The pipeline SHALL identify the newest x86_64 `claude-desktop` release by verifying Anthropic's signed APT `InRelease` against a public key file committed to this repository. It SHALL then check the `Packages` index against the SHA256 listed in `InRelease`, and choose the highest version by version-sort order.
+The pipeline SHALL identify the newest x86_64 `claude-desktop` release by verifying Anthropic's APT `Release` file and its detached signature `Release.gpg` against a public key file committed to this repository. It SHALL then check the `Packages` index against the SHA256 listed in `Release`, and choose the highest version by version-sort order.
 
 #### Scenario: Newest version chosen from a multi-version index
 - **WHEN** the `Packages` index lists many `claude-desktop` versions in ascending order
 - **THEN** the pipeline selects the highest version, not the first entry
 
 #### Scenario: Bad signature
-- **WHEN** `InRelease` does not verify against the committed Anthropic key
+- **WHEN** `Release` does not verify against `Release.gpg` with the committed Anthropic key
 - **THEN** the pipeline stops without building or publishing and reports the failure
 
 #### Scenario: Tampered index
-- **WHEN** the downloaded `Packages` file's SHA256 does not match the value in `InRelease`
+- **WHEN** the downloaded `Packages` file's SHA256 does not match the value in `Release`
 - **THEN** the pipeline stops without building or publishing and reports the failure
 
 ### Requirement: Verified package download

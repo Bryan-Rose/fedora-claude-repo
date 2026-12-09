@@ -55,7 +55,7 @@ Reviewed `git diff f043c9b..5f30dbb -- build.sh scripts/`. No new network access
 
 - `patch_org_plugins_path` is retired: Claude Desktop 18.35363.2 ships its own Linux path, `/etc/claude-desktop/org-plugins`, so the patch changed nothing and tripped the no-op check (our #41, upstream #1002). `org-plugins.sh` is deleted and the patch leaves `active_patches`.
 - `launcher-common.sh`: security fix GHSA-v8w2-684j-rjqh. `launcher.log` used to keep the token of the email sign-in link (`claude://…/magic-link?…#<token>`); the launcher now redacts the query and fragment of every `claude://` URL, case-insensitively. Logs written before this bump may still hold such tokens.
-- `doctor.sh`: warns about plugins left in the old `/etc/claude/org-plugins` (reads files only).
+- `doctor.sh`: warns about plugins left in the old `/etc/claude/org-plugins` and says to move them to `/etc/claude-desktop/org-plugins` (reads files only).
 - `official-deb.sh`: upstream's own `.deb` pin moved to 18.35363.2 (unused here; we pass `--deb`).
 - Still open upstream: `patch_quick_window` logs `show() pattern not found` on 18.35363.2. Its blur() half applies and the no-op check passes, so the build goes on; part of the KDE focus fix no longer applies.
 

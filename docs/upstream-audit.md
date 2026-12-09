@@ -1,8 +1,8 @@
 # Upstream audit: aaddrick/claude-desktop-debian
 
-- **Reviewed tag:** `v3.3.21+claude6.28899.6`
-- **Reviewed SHA:** `f043c9bf406bfcb0133367eaa555a0ec6c54ad14` (the tag resolves to this commit; upstream `main` is one `flake.lock`-only commit ahead)
-- **Date:** 2026-12-02 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
+- **Reviewed tag:** `v3.3.23+claude18.35363.2`
+- **Reviewed SHA:** `5f30dbbb8dc4efd373a31b917bac289c4b672c51` (the tag resolves to this commit; it was also upstream `main` at review time)
+- **Date:** 2026-12-09 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
 - **Scope:** `build.sh` and the `scripts/` files used by `--build rpm` (setup, patches, `packaging/rpm.sh`, launcher, doctor, Cowork fallback daemon). About 16.6k lines. The review searched for network access, privileged writes, and runtime behaviour. It did not trace every line. The patch scripts change minified JavaScript, which can only be fully judged by reading each patch's diff against the bundle.
 
 ## Build time (CI only, build job with no secrets)
@@ -23,7 +23,7 @@
 - `AutoReqProv: no` and no `Requires` (handled by our companion package).
 
 ### Active patches (`scripts/patches/app-asar.sh:61`)
-`patch_quick_window`, `patch_org_plugins_path`, `patch_virtiofsd_probe`, `patch_cowork_firmware_probe`, `patch_cowork_bwrap`, `patch_tray_icon_env_override`, `patch_terminal_da_reply`. Each fails the build if it changes no bytes (no silent skips).
+`patch_quick_window`, `patch_virtiofsd_probe`, `patch_cowork_firmware_probe`, `patch_cowork_bwrap`, `patch_tray_icon_env_override`, `patch_terminal_da_reply`. Each fails the build if it changes no bytes (no silent skips).
 
 ### Root scriptlets on the desktop
 - `%post`: runs `update-desktop-database`. If none of the Debian-layout OVMF paths exist, it symlinks a matching edk2/qemu firmware pair into `/usr/share/OVMF/`. It removes a stale link of its own from older versions.
@@ -48,6 +48,16 @@ Found: the launcher's config-backup, desktop-entry repair, and process-cleanup b
 Acceptable to pin. Bump the pin only after reviewing `git diff <old>..<new> -- build.sh scripts/` (see `docs/pin-bump.md`).
 
 ## Bump notes
+
+### `v3.3.21` → `v3.3.23` (2026-12-09)
+
+Reviewed `git diff f043c9b..5f30dbb -- build.sh scripts/`. No new network access, downloads or root scriptlets.
+
+- `patch_org_plugins_path` is retired: Claude Desktop 18.35363.2 ships its own Linux path, `/etc/claude-desktop/org-plugins`, so the patch changed nothing and tripped the no-op check (our #41, upstream #1002). `org-plugins.sh` is deleted and the patch leaves `active_patches`.
+- `launcher-common.sh`: security fix GHSA-v8w2-684j-rjqh. `launcher.log` used to keep the token of the email sign-in link (`claude://…/magic-link?…#<token>`); the launcher now redacts the query and fragment of every `claude://` URL, case-insensitively. Logs written before this bump may still hold such tokens.
+- `doctor.sh`: warns about plugins left in the old `/etc/claude/org-plugins` (reads files only).
+- `official-deb.sh`: upstream's own `.deb` pin moved to 18.35363.2 (unused here; we pass `--deb`).
+- Still open upstream: `patch_quick_window` logs `show() pattern not found` on 18.35363.2. Its blur() half applies and the no-op check passes, so the build goes on; part of the KDE focus fix no longer applies.
 
 ### `v3.3.18` → `v3.3.21` (2026-12-02)
 

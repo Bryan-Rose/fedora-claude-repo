@@ -1,8 +1,8 @@
 # Upstream audit: aaddrick/claude-desktop-debian
 
-- **Reviewed tag:** `v3.3.23+claude18.35363.2`
-- **Reviewed SHA:** `5f30dbbb8dc4efd373a31b917bac289c4b672c51` (the tag resolves to this commit; it was also upstream `main` at review time)
-- **Date:** 2026-12-09 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
+- **Reviewed tag:** `v3.3.25+claude19.9903.1`
+- **Reviewed SHA:** `219aa62ad04635a6bfb8d93c1dc760ecf0a6baae` (the annotated tag resolves to this commit; it was also upstream `main` at review time)
+- **Date:** 2026-12-13 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
 - **Scope:** `build.sh` and the `scripts/` files used by `--build rpm` (setup, patches, `packaging/rpm.sh`, launcher, doctor, Cowork fallback daemon). About 16.6k lines. The review searched for network access, privileged writes, and runtime behaviour. It did not trace every line. The patch scripts change minified JavaScript, which can only be fully judged by reading each patch's diff against the bundle.
 
 ## Build time (CI only, build job with no secrets)
@@ -48,6 +48,16 @@ Found: the launcher's config-backup, desktop-entry repair, and process-cleanup b
 Acceptable to pin. Bump the pin only after reviewing `git diff <old>..<new> -- build.sh scripts/` (see `docs/pin-bump.md`).
 
 ## Bump notes
+
+### `v3.3.23` → `v3.3.25` (2026-12-13)
+
+Reviewed `git diff 5f30dbb..219aa62 -- build.sh scripts/`. No new network access, downloads or root scriptlets; `active_patches` is unchanged.
+
+- `cowork-bwrap.sh`: the C1 anchor admits the optional third parameter (`r={}`) that 19.9903.0 added to the download function. Its absence failed our builds from Dec 11 (#45, upstream #1015).
+- `quick-window.sh`: the `show()` half is retired, because since 18.35363.2 the app shows the main window unconditionally on send. Only the KDE-gated `blur()` before `hide()` remains, so the `show() pattern not found` warning is gone.
+- `packaging/rpm.sh`: `Requires: diffutils` (the launcher's backup rotation uses `cmp`). A dependency only, no scriptlet change.
+- `launcher-common.sh`: ASCII-only lowercasing for desktop-name checks (Turkish/Azeri locales), and a bash fallback when `cmp` is missing. No network access; no change in behaviour where `cmp` exists.
+- `_common.sh`, `detect-host.sh`: the same ASCII lowercasing for build arguments. `tray-icon-selection.sh`: comments only. `official-deb.sh`: upstream's own `.deb` pin (unused here).
 
 ### `v3.3.21` → `v3.3.23` (2026-12-09)
 

@@ -20,7 +20,7 @@
 - `/usr/lib/claude-desktop-unofficial/`: Anthropic's `usr/lib/claude-desktop` tree, with **`app.asar` patched**. It also contains `launcher-common.sh`, `doctor.sh`, and `resources/cowork-vm-service.js`.
 - `/usr/bin/claude-desktop-unofficial` (launcher), the `.desktop` file, AppStream metainfo, and icons.
 - `chrome-sandbox` set to mode **4755 (setuid root)**. The official `.deb` ships the same bit; upstream restores it because its extraction strips it.
-- `AutoReqProv: no` and no `Requires` (handled by our companion package).
+- `AutoReqProv: no`. Its only `Requires` is `diffutils` (since v3.3.25, for `cmp` in the launcher); every other runtime dependency comes from our companion package.
 
 ### Active patches (`scripts/patches/app-asar.sh:61`)
 `patch_quick_window`, `patch_virtiofsd_probe`, `patch_cowork_firmware_probe`, `patch_cowork_bwrap`, `patch_tray_icon_env_override`, `patch_terminal_da_reply`. Each fails the build if it changes no bytes (no silent skips).

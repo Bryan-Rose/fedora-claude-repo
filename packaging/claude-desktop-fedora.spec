@@ -1,5 +1,5 @@
 # Runtime dependencies that upstream's claude-desktop-unofficial RPM leaves out
-# (it sets AutoReqProv: no and has no Requires). Mirrors the official .deb's
+# (it sets AutoReqProv: no and only Requires diffutils). Mirrors the official .deb's
 # Depends/Recommends recorded in deb-deps.txt; bump Version when the package contents change.
 Name:           claude-desktop-fedora
 Version:        1.1

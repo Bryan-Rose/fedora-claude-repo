@@ -51,6 +51,16 @@ rpm -q --whatprovides /usr/bin/node    # "no package provides" = no Node.js. CI 
                                        # a package listed here came from something else you installed.
 ```
 
+## Old launcher logs
+
+Before `claude-desktop-unofficial` 18.35363.2-3.3.23, the launcher wrote the token of the email sign-in link (`claude://…/magic-link?…#<token>`) into its log in plain text (upstream advisory GHSA-v8w2-684j-rjqh). Newer versions redact it, but lines already written stay, and the log is readable by every account on the machine. If you signed in by email link before upgrading, delete the log and its rotated copies (the launcher starts a fresh one on the next launch):
+
+```bash
+rm -f ~/.cache/claude-desktop-debian/launcher.log*
+```
+
+(Use `$XDG_CACHE_HOME/claude-desktop-debian/` instead if you set `XDG_CACHE_HOME`.)
+
 ## Removing
 
 ```bash

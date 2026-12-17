@@ -1,8 +1,8 @@
 # Upstream audit: aaddrick/claude-desktop-debian
 
-- **Reviewed tag:** `v3.3.25+claude19.9903.1`
-- **Reviewed SHA:** `219aa62ad04635a6bfb8d93c1dc760ecf0a6baae` (the annotated tag resolves to this commit; it was also upstream `main` at review time)
-- **Date:** 2026-12-13 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
+- **Reviewed tag:** `v3.3.26+claude19.28495.1`
+- **Reviewed SHA:** `6bcaad03207304e882ac9c830d85116259503bed` (the annotated tag resolves to this commit)
+- **Date:** 2026-12-17 (full review at `v3.3.18+claude6.28899.2` / `f7dd9c8`, 2026-11-21; see the bump notes below)
 - **Scope:** `build.sh` and the `scripts/` files used by `--build rpm` (setup, patches, `packaging/rpm.sh`, launcher, doctor, Cowork fallback daemon). About 16.6k lines. The review searched for network access, privileged writes, and runtime behaviour. It did not trace every line. The patch scripts change minified JavaScript, which can only be fully judged by reading each patch's diff against the bundle.
 
 ## Build time (CI only, build job with no secrets)
@@ -48,6 +48,15 @@ Found: the launcher's config-backup, desktop-entry repair, and process-cleanup b
 Acceptable to pin. Bump the pin only after reviewing `git diff <old>..<new> -- build.sh scripts/` (see `docs/pin-bump.md`).
 
 ## Bump notes
+
+### `v3.3.25` → `v3.3.26` (2026-12-17)
+
+Reviewed `git diff 219aa62..6bcaad0 -- build.sh scripts/`. No new network access, downloads or root scriptlets; `active_patches` and `packaging/rpm.sh` are unchanged.
+
+- `cowork-bwrap.sh`: the C1 anchor admits the `=new AbortController` default that 19.28495.1 gave the download function's second parameter. The default is spelled out as a literal, so another new parameter shape still stops the build. Its absence failed our builds from Dec 16 (#50, upstream #1021).
+- `quick-window.sh`: stricter. It counts patched and unpatched `hide()` sites and fails unless there is exactly one, so a half-patched bundle no longer reports "already patched".
+- `launcher-common.sh`: the file-manager icon compare checks for `cmp` first (no-op for us, since the RPM requires `diffutils`), plus comment fixes. No network access.
+- `official-deb.sh`: upstream's own `.deb` pin (unused here).
 
 ### `v3.3.23` → `v3.3.25` (2026-12-13)
 

@@ -23,7 +23,8 @@ UPSTREAM_NPM_BEFORE=<review date, YYYY-MM-DD>   # npm only resolves versions pub
 ```
 
 Then review `UPSTREAM_SKIP_PATCHES`:
-- If the bump brings a fix for a skipped patch, **remove it from the list**. An entry stays only while that patch still fails against the current `.deb`.
+- If the bump brings a fix for a skipped patch, **remove it from the list**. An entry stays only while that patch still fails against the current `.deb`, unless it is marked permanent.
+- **Permanent entry:** `patch_cowork_bwrap` stays skipped whatever upstream does (#56; reason in `upstream.env` and `docs/upstream-audit.md`). Dropping it for good is the maintainer's decision, not a stopgap.
 - If a newly broken, non-essential patch blocks the build, you may add it, with a comment giving the reason and the clear-when condition (design D13).
 - The build fails if a listed name is no longer in `active_patches`, so stale entries surface on their own.
 

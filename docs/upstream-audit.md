@@ -17,13 +17,13 @@
 
 ## What ends up in the RPM
 
-- `/usr/lib/claude-desktop-unofficial/`: Anthropic's `usr/lib/claude-desktop` tree, with **`app.asar` patched**. It also contains `launcher-common.sh`, `doctor.sh`, and `resources/cowork-vm-service.js`.
+- `/usr/lib/claude-desktop-unofficial/`: Anthropic's `usr/lib/claude-desktop` tree, with **`app.asar` patched**. It also contains `launcher-common.sh` and `doctor.sh`. (Upstream also stages `resources/cowork-vm-service.js`, but only with `patch_cowork_bwrap`, which we skip.)
 - `/usr/bin/claude-desktop-unofficial` (launcher), the `.desktop` file, AppStream metainfo, and icons.
 - `chrome-sandbox` set to mode **4755 (setuid root)**. The official `.deb` ships the same bit; upstream restores it because its extraction strips it.
 - `AutoReqProv: no`. Its only `Requires` is `diffutils` (since v3.3.25, for `cmp` in the launcher); every other runtime dependency comes from our companion package.
 
 ### Active patches (`scripts/patches/app-asar.sh:61`)
-`patch_quick_window`, `patch_virtiofsd_probe`, `patch_cowork_firmware_probe`, `patch_cowork_bwrap`, `patch_tray_icon_env_override`, `patch_terminal_da_reply`. Each fails the build if it changes no bytes (no silent skips).
+`patch_quick_window`, `patch_virtiofsd_probe`, `patch_cowork_firmware_probe`, `patch_cowork_bwrap`, `patch_tray_icon_env_override`, `patch_terminal_da_reply`. Each fails the build if it changes no bytes (no silent skips). We skip `patch_cowork_bwrap` (see "Skipped patches at this pin").
 
 ### Root scriptlets on the desktop
 - `%post`: runs `update-desktop-database`. If none of the Debian-layout OVMF paths exist, it symlinks a matching edk2/qemu firmware pair into `/usr/share/OVMF/`. It removes a stale link of its own from older versions.
@@ -37,7 +37,7 @@
   It also repairs autostart and file-manager `.desktop` entries and the portal app-id entry in the user's directories, and kills stale or orphaned Claude helper and Cowork-daemon processes.
 - **Chromium sandbox:** on Wayland the launcher passes `--no-sandbox` to `deb`/`rpm` builds (`launcher-common.sh:438-452`) for an Ubuntu AppArmor issue Fedora doesn't have. Our companion package sets `CLAUDE_FORCE_SANDBOX=1` through `/usr/lib/environment.d/60-claude-desktop-fedora.conf` so the sandbox stays on, without patching upstream (`openspec/changes/archive/2026-11-22-add-rpm-pipeline/proposal.md:35`). Checked on Fedora 44 KDE Wayland with the variable set from a terminal: no `--no-sandbox`, and renderers run in their own network namespace.
 - **Doctor** (`--doctor`): one optional `curl` to Anthropic's APT `Packages` index to check for version drift.
-- **Cowork fallback daemon** (`cowork-vm-service.js`): a Unix-socket server that spawns bwrap/qemu/virtiofsd. It does nothing unless launched with `COWORK_VM_BACKEND=bwrap`.
+- **Cowork fallback daemon** (`cowork-vm-service.js`): a Unix-socket server that spawns bwrap/qemu/virtiofsd. Not shipped, because we skip `patch_cowork_bwrap`.
 
 ## Beyond the documented patches
 
@@ -90,4 +90,4 @@ Reviewed `git diff f7dd9c8..f043c9b -- build.sh scripts/`. No new network access
 
 ## Skipped patches at this pin
 
-None.
+- `patch_cowork_bwrap`, **permanently** (#56, decided 2026-12-24; revisit in #57). It adds an opt-in bubblewrap backend for Cowork, active only when launched with `COWORK_VM_BACKEND=bwrap`, for hosts without `/dev/kvm` or `/dev/vhost-vsock`. Normal Cowork (KVM) doesn't use it, and the backend's daemon needs a system Node.js, which these packages never pull in. Its anchors broke our builds three times (#45, #50, #55). Without it, `COWORK_VM_BACKEND=bwrap` does nothing and Cowork runs the official KVM path. The build stages `resources/cowork-vm-service.js` only when this patch is active, so the daemon isn't in our RPM.
